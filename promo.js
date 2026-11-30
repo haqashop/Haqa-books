@@ -1,12 +1,15 @@
 /* promo.js - kode promo ready stock HAQA Books
    Harga di katalog TIDAK berubah. Diskon hanya berlaku saat kode dimasukkan di checkout.
    Ubah tanggal (from/to), persen (pct), atau daftar buku (ids) di bagian PROMO di bawah ini.
-   Tanggal memakai waktu WIB (UTC+7), format TAHUN-BULAN-TANGGAL. "to" = hari terakhir (inklusif). */
+   Tanggal memakai waktu WIB (UTC+7), format TAHUN-BULAN-TANGGAL. "to" = hari terakhir (inklusif).
+   mb (opsional) = diskon tambahan MEMBER: [[min buku, %],...]. Dihitung dari jumlah semua buku promo di 1 invoice
+   (boleh campur judul), dipotong dari harga kode. Tanpa mb, member tidak dapat diskon tambahan. */
 (function(){
 var STEP=100; /* pembulatan harga kode promo (Rp) */
 var PROMO=[
-{code:"SIKECIL12",name:"Si Kecil Mulai Baca",tag:"Boardbook dan buku pertama untuk usia 0–3 tahun",pct:12,from:"2026-11-30",to:"2026-12-06",
- ids:[0, 1, 2, 7, 19, 24, 83, 84, 85, 90, 91, 92, 97, 98, 99, 101, 102, 103, 104, 109, 110, 111, 117, 118, 121, 123, 155, 156, 157, 158, 173, 174, 175, 189, 191, 190, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 362, 364, 365]},
+{code:"SIKECIL12",name:"Si Kecil Mulai Baca",tag:"Boardbook dan buku pertama untuk usia 0–2 tahun",pct:5,from:"2026-12-01",to:"2026-12-15",
+ mb:[[1,10],[2,12],[3,15],[6,20]],
+ ids:[102, 104, 111, 159, 191, 192]},
 {code:"ADABMULIA10",name:"Pekan Adab Mulia",tag:"Adab dan akhlak, mulai dari rumah",pct:10,from:"2026-12-07",to:"2026-12-13",
  ids:[2, 14, 19, 86, 87, 90, 123, 198, 155, 156, 157, 158, 362, 365]},
 {code:"SAINS10",name:"Petualangan Sains",tag:"Rasa ingin tahu anak, dijawab lewat buku",pct:10,from:"2026-12-14",to:"2026-12-20",
@@ -31,5 +34,6 @@ var H={list:PROMO,
  state:function(p,t){t=t||today();return t<p.from?'soon':t>p.to?'ended':'live'},
  date:function(s){var a=String(s).split('-');return(+a[2])+' '+BLN[+a[1]-1]+' '+a[0]},
  has:function(p,b){return!!(p&&b&&p.ids.indexOf(b.i)>-1)},
+ mb:function(p,n){var r=0;((p&&p.mb)||[]).forEach(function(x){if(n>=x[0])r=x[1]});return r/100},
  price:function(p,b){if(!p||!b||!b.pr)return 0;return Math.min(b.pr,Math.round(b.pr*(1-p.pct/100)/STEP)*STEP)}};
 window.HQP=H})();
