@@ -7,9 +7,9 @@
 (function(){
 var STEP=100; /* pembulatan harga kode promo (Rp) */
 var PROMO=[
-{code:"SIKECIL12",name:"Si Kecil Mulai Baca",tag:"Boardbook dan buku pertama untuk usia 0–2 tahun",pct:5,from:"2026-12-01",to:"2026-12-15",
+{code:"SIKECIL12",name:"Si Kecil Mulai Baca",tag:"Boardbook dan buku pertama untuk usia 0–3 tahun",pct:5,from:"2026-11-30",to:"2026-12-06",
  mb:[[1,10],[2,12],[3,15],[6,20]],
- ids:[102, 104, 111, 159, 191, 192]},
+ ids:[0, 1, 7, 19, 24, 25, 91, 97, 98, 99, 102, 103, 104, 109, 110, 111, 118, 124, 159, 191, 192, 263, 364]},
 {code:"ADABMULIA10",name:"Pekan Adab Mulia",tag:"Adab dan akhlak, mulai dari rumah",pct:10,from:"2026-12-07",to:"2026-12-13",
  ids:[2, 14, 19, 86, 87, 90, 123, 198, 155, 156, 157, 158, 362, 365]},
 {code:"SAINS10",name:"Petualangan Sains",tag:"Rasa ingin tahu anak, dijawab lewat buku",pct:10,from:"2026-12-14",to:"2026-12-20",
