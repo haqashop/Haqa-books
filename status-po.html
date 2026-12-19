@@ -146,7 +146,7 @@ function mpriceC(b,q){var r=mrate(b,q);if(r&&cbOn(b))r=Math.max(r,CB_R[cbN(b)]/1
 function wg(b){var m=/([\d.,]+)\s*(kg|g)/i.exec(b.w||'');if(!m)return 250;var n=parseFloat(m[1].replace(',','.'));return m[2].toLowerCase()==='kg'?n*1000:n}
 function calc(b,q,mem){var web=b.pr,po=(b.st==='poon'&&q>1)?Math.round(web*(1-PO)):web,u=po,tag='';if(po<web)tag='Diskon PO 5%';
  if(mem){var m=mpriceC(b,q);if(m&&m<u){u=m;tag='Diskon member '+Math.round((1-m/web)*100)+'%'}}return{normal:b.sp>web?b.sp:0,web:web,unit:u,tag:tag,total:u*q,w:wg(b)*q}}
-function dt(b){return b.t.replace(/^Clearance Sale:\s*/i,'')}
+function dt(b){return b.t.replace(/^(Clearance Sale|Promo Beli 2 Gratis 1):\s*/i,'')}
 function stl(b){return b.st==='habis'?'Habis':b.st==='poon'?'PO':b.st==='po'?'Pre-order':b.pt&&b.pt.length>1&&/Clearance/.test(b.tr||'')?'Clearance':'Ready'}
 function curT(b){var k=0;(b.pt||[]).forEach(function(x,j){if(x[0]<=TNOW)k=j});return k}
 function tg(s){return/early bird/i.test(s)?'EB':/pre ?order|^harga po|special po|prapesan|pre launch/i.test(s)?'PO':/promo/i.test(s)?'Promo':/clearance/i.test(s)?'Clearance':/cetak ulang/i.test(s)?'Cetak Ulang':''}
@@ -155,7 +155,8 @@ function inf(l){var b=M[l.i],L,p=b.pr,k=l.k==null?curT(b):l.k;if(b.pt&&b.pt.leng
 function lc(l){var b=M[l.i],f=inf(l),o=b.pr,s=b.sp,r,mx=(b.pt||[]).reduce(function(a,x){return Math.max(a,x[1])},0);b.pr=f.p;b.sp=Math.max(b.sp0||0,mx);try{r=calc(b,l.q,IV.mem)}finally{b.pr=o;b.sp=s}r.L=f.L;r.tag2=f.tag;return r}
 function compute(){cart={};IV.lines=IV.lines.filter(function(l){return M[l.i]});IV.lines.forEach(function(l){cart[l.i]=l.q});
  var R=IV.lines.map(function(l){return{b:M[l.i],q:l.q,c:lc(l)}}),sub=0,nor=0,g=0;R.forEach(function(r){sub+=r.c.total;nor+=(r.c.normal||r.c.web)*r.q;g+=r.c.w});
- var kg=g?Math.max(1,Math.ceil(g/1000)):0,tf=+IV.tf||0;return{R:R,sub:sub,g:g,kg:kg,tf:tf,ong:kg*tf,tot:sub+kg*tf,hemat:nor-sub}}
+ var kg=g?Math.max(1,Math.ceil(g/1000)):0,tf=+IV.tf||0,u=[],fr=0,pd=0,k,nb;R.forEach(function(r){if(r.b.b2g)for(k=0;k<r.q;k++)u.push(r.c.unit)});u.sort(function(a,b){return b-a});nb=Math.floor(u.length/3);for(k=0;k<nb;k++)fr+=u[3*k+2];u.forEach(function(x){pd+=x});pd-=fr;var mm=IV.mem?Math.round(pd*.2):0,off=fr+mm;
+ return{R:R,sub:sub,g:g,kg:kg,tf:tf,ong:kg*tf,nb:nb,fr:fr,mm:mm,off:off,tot:sub-off+kg*tf,hemat:nor-sub+off}}
 function ivShell(){$('app').innerHTML='<div class="card"><div class="seg"><button data-a="mem" data-v="1" id="bm">Member</button><button data-a="mem" data-v="0" id="bn">Non Member</button></div>'
  +'<label class="f">Nama</label><input data-a="iv" data-f="nm" value="'+esc(IV.nm)+'"><label class="f">No HP</label><input data-a="iv" data-f="hp" inputmode="tel" value="'+esc(IV.hp)+'"><label class="f">Alamat</label><textarea data-a="iv" data-f="ad" style="min-height:70px">'+esc(IV.ad)+'</textarea>'
  +'<div class="r3"><div><label class="f">Kurir</label><input data-a="iv" data-f="kr" value="'+esc(IV.kr)+'"></div><div><label class="f">Ongkir per kg (Rp)</label><input data-a="iv" data-f="tf" type="number" inputmode="numeric" min="0" value="'+esc(IV.tf)+'"></div></div><div class="mut" id="wn"></div>'
@@ -169,11 +170,11 @@ function ivUpd(){var C=compute(),DATE=new Date(Date.now()+7*36e5).toLocaleDateSt
  var tt=function(r){return(r.c.tag2?'['+r.c.tag2+'] ':'')+dt(r.b)};
  T=['*INVOICE HAQA BOOKS*','No: '+IV.no,'Tanggal: '+DATE,'Status: '+(IV.mem?'Member':'Non Member'),'','*Pelanggan*','Nama : '+IV.nm,'No HP : '+IV.hp,'Alamat : '+IV.ad,'','*Pesanan*'];
  C.R.forEach(function(r,k){var c=r.c;T.push((k+1)+'. '+tt(r)+' '+r.q+' pcs');T.push('   '+(c.normal?'~'+rp(c.normal)+'~ → ':'')+c.L+' '+rp(c.web)+(c.tag?' → '+c.tag.toLowerCase()+' → *'+rp(c.unit)+'*':''));if(r.q>1)T.push('   Subtotal: '+rp(c.total))});
- T.push('','Subtotal buku: '+rp(C.sub),'Ongkir '+IV.kr+' ('+C.kg+' kg × '+rp(C.tf)+'): '+rp(C.ong),'*TOTAL: '+rp(C.tot)+'*');if(C.hemat>0)T.push('Hemat '+rp(C.hemat)+' dari harga normal');
+ T.push('','Subtotal buku: '+rp(C.sub));if(C.fr)T.push('Promo Beli 2 Gratis 1 ('+C.nb+' buku gratis): -'+rp(C.fr));if(C.mm)T.push('Diskon member 20% (buku promo yang dibayar): -'+rp(C.mm));T.push('Ongkir '+IV.kr+' ('+C.kg+' kg × '+rp(C.tf)+'): '+rp(C.ong),'*TOTAL: '+rp(C.tot)+'*');if(C.hemat>0)T.push('Hemat '+rp(C.hemat)+' dari harga normal');
  T.push('','*Pembayaran*','BCA 6640361016 Meiga Kurniawati','Jago Syariah 506444796754 Meiga Kurniawati','','Mohon konfirmasi setelah pembayaran.','','Terima kasih sudah belanja di HAQA Books 💙','','Jazaakumullahu khairan','Barakallahu fiikum');
  var R2=['*INFO PENGIRIMAN HAQA BOOKS*','No. invoice: '+IV.no,'','*Penerima*','Nama : '+IV.nm,'No HP : '+IV.hp,'Alamat : '+IV.ad,'','*Pesanan*'];C.R.forEach(function(r,k){R2.push((k+1)+'. '+dt(r.b)+' ×'+r.q)});
  R2.push('','*Pengiriman*','Ekspedisi : '+(IV.ex||IV.kr),'No. resi : '+(IV.rn||'-'),'','Semoga cepat sampai','','Terima kasih sudah berbelanja di HAQA BOOKS','Semoga Allah mudahkan dan lancarkan segala urusannya','','Jazaakumullahu khairan','Barakallahu fiikum💙');
- $('sm').textContent='Subtotal '+rp(C.sub)+' · Ongkir '+rp(C.ong)+' · Total '+rp(C.tot);$('vt').value=(rs?R2:T).join('\n')}
+ $('sm').textContent='Subtotal '+rp(C.sub)+(C.off?' · Potongan promo '+rp(C.off):'')+' · Ongkir '+rp(C.ong)+' · Total '+rp(C.tot);$('vt').value=(rs?R2:T).join('\n')}
 
 /* ===== render & event ===== */
 function render(soft){[].forEach.call(document.querySelectorAll('.tabs button'),function(b){b.className=b.dataset.v===TAB?'on':''});
