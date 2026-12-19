@@ -93,7 +93,7 @@ function stNow(b){var o=SV.o[b.i],P=PP(b),au=autoS(b),ov=(o&&o.bs===b.st&&o.s)?o
  else if(s!=='ready')dl=fr?'Estimasi ready: '+fr:'';
  t=s==='est'?dl:SL[s]+(dl?((s==='ext'||/^(sampai|mulai)/.test(dl))?' ':'. ')+dl:'');
  if(n)t+=' ('+n+')';
- return{s:s,t:t,d:dl,n:n,auto:!ov,late:late,f:od?'ok':x.f,dd:x.d,key:s+'|'+fr+'|'+(s==='ext'?(od||pe||''):'')}}
+ return{s:s,t:t,d:dl,n:n,auto:!ov,late:late,f:od?'ok':x.f,dd:x.d,fr:fr,cd:(s==='ext'?(od||pe||''):(s==='po_open'&&!(ob&&TODAY<ob)?(pe||''):'')),key:s+'|'+fr+'|'+(s==='ext'?(od||pe||''):'')}}
 function ptag(b,k){var L='';if(b.pt&&b.pt.length>1){var j=(k==null||!b.pt[k])?curT(b):k;L=b.pt[j][2]}else L=b.tr||PP(b).tr||'';var t=tg(L);if(t==='EB')t='Early Bird';if(!t&&(b.st==='po'||b.st==='poon'))t='PO';return t}
 function trk(){var tr={},L=[];B.forEach(function(b){if(!b.hid&&(b.st==='po'||b.st==='poon')&&!(b.vr&&b.np))tr[b.i]=1});if(SEEN)for(var k in SEEN)if(M[k]&&!M[k].hid&&M[k].st!=='habis')tr[k]=1;
  Object.keys(tr).forEach(function(k){L.push(M[k])});return L}
@@ -122,11 +122,22 @@ function drawS(){var f=document.activeElement,id=f&&f.id,sp=f&&f.selectionStart,
  if(N.late.length)nh+='<div style="margin-top:8px"><b>'+N.late.length+' estimasi ready sudah lewat</b> <button class="g" style="padding:2px 10px" data-a="sf" data-v="late">Lihat</button><div class="mut">Perbarui status atau tanggal estimasinya.</div></div>';
  if(!nh)nh='<div class="mut" style="margin-top:6px">Tidak ada notifikasi baru.</div>';
  h+='<div class="card"><b>🔔 Notifikasi PO</b>'+nh+'</div>';
+ if(!SV.cd)SV.cd=TODAY;var ct=cdTxt(SV.cd),cn=cdItems(SV.cd).length;
+ h+='<div class="card"><b>📣 Bagikan PO closing</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">'+[[0,'Hari ini'],[1,'1 hari lagi'],[2,'2 hari lagi'],[3,'3 hari lagi'],[7,'7 hari lagi']].map(function(x){return'<button class="'+(SV.cd===cdOff(x[0])?'p':'g')+'" style="padding:4px 10px;font-size:.8rem" data-a="cdq" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><label class="f">Atau pilih tanggal closing</label><input id="cdd" type="date" data-a="cdd" value="'+esc(SV.cd)+'"><div class="mut" style="margin-top:6px">'+cn+' judul closing pada '+fmtD(SV.cd)+'</div><textarea id="cdt" readonly style="margin-top:8px;min-height:170px">'+esc(ct)+'</textarea><div class="row" style="margin-top:8px"><button class="p sp" data-a="copy" data-v="cdt">Salin teks</button><a class="btn sp" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(ct)+'">WhatsApp</a></div></div>';
  var ids=Object.keys(SV.sel).filter(function(k){return SV.sel[k]&&M[k]}),tx=sTxt(ids);
  h+='<div class="card"><div class="row"><b class="sp">Teks dibagikan</b><span class="mut"><span id="scn">'+ids.length+'</span> judul dipilih</span></div><textarea id="stx" readonly style="margin-top:8px;min-height:170px">'+esc(tx)+'</textarea><div class="row" style="margin-top:8px"><button class="p sp" data-a="copy" data-v="stx">Salin teks</button><a class="btn sp" id="swa" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(tx)+'">WhatsApp</a></div><div class="row" style="margin-top:8px"><button class="g sp" data-a="sall">Pilih semua yang tampil</button><button class="g sp" data-a="snone">Kosongkan</button></div></div>';
  h+='<input type="search" id="ssq" placeholder="Cari judul (semua katalog)" value="'+esc(SV.q)+'" autocomplete="off"><div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0"><button class="'+(SV.f?'g':'p')+'" style="padding:4px 10px;font-size:.8rem" data-a="sf" data-v="">Semua ('+P.length+')</button>'+SO.filter(function(k){return cnt[k]}).map(function(k){return'<button class="'+(SV.f===k?'p':'g')+'" style="padding:4px 10px;font-size:.8rem" data-a="sf" data-v="'+k+'">'+SL[k]+' ('+cnt[k]+')</button>'}).join('')+(SV.f==='late'?'<button class="p" style="padding:4px 10px;font-size:.8rem" data-a="sf" data-v="">Estimasi lewat ✕</button>':'')+'</div>';
  h+='<div class="card">'+(V2.length?V2.slice(0,150).map(sRow).join(''):'<div class="mut">Tidak ada judul.</div>')+(V2.length>150?'<div class="mut" style="margin-top:8px">Menampilkan 150 pertama. Persempit dengan pencarian.</div>':'')+'</div>';
  $('app').innerHTML=h;badge();var e=id&&$(id);if(e&&e.focus){e.focus();try{e.setSelectionRange(sp,sp)}catch(x){}}}
+var HR=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],BL=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+function cdItems(d){return B.filter(function(b){return !b.hid&&b.st==='poon'&&!(b.vr&&b.np)&&stNow(b).cd===d}).sort(function(a,b){return a.t<b.t?-1:1})}
+function cdTxt(d){var L=cdItems(d),n=dd(d,TODAY),m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||'');if(!m)return'Pilih tanggal closing.';
+ if(!L.length)return'Tidak ada PO yang closing pada '+fmtD(d)+'.';
+ var wk=HR[new Date(d+'T00:00:00Z').getUTCDay()]+', '+(+m[3])+' '+BL[+m[2]-1]+' '+m[1],hd=n===0?'PO CLOSE HARI INI!':n===1?'PO CLOSE 1 HARI LAGI!':n>1?'PO CLOSE '+n+' HARI LAGI!':'PO SUDAH CLOSE',T=['⏰ *'+hd+'*','🗓 '+wk,''];
+ L.forEach(function(b,i){var g=ptag(b),pc=b.pr,lb='Harga',nx='',s=stNow(b);if(b.pt&&b.pt.length>1){var j=curT(b);pc=b.pt[j][1];lb=b.pt[j][2];if(b.pt[j+1])nx=' (setelah PO: '+rp(b.pt[j+1][1])+')'}
+  T.push((i+1)+'. '+(g?'['+g+'] ':'')+b.t);T.push('    _'+(/^harga/i.test(lb)?lb:'Harga '+lb)+' '+rp(pc)+nx+(s.fr?' · Estimasi ready: '+s.fr:'')+'_')});
+ T.push('',n<0?'PO sudah ditutup. Info PO berikutnya menyusul ya 🙏':'Yuk amankan pesananmu sebelum PO ditutup! Silakan japri untuk order 🙏','','Jazaakumullahu khairan','Barakallahu fiikum');return T.join('\n')}
+function cdOff(o){return new Date(Date.parse(TODAY)+o*864e5).toISOString().slice(0,10)}
 function sUpd(){var ids=Object.keys(SV.sel).filter(function(k){return SV.sel[k]&&M[k]}),t=sTxt(ids);$('stx').value=t;$('scn').textContent=ids.length;$('swa').href='https://wa.me/?text='+encodeURIComponent(t)}
 
 /* ===== TAB 1: pesanan PO ===== */
@@ -243,6 +254,7 @@ document.addEventListener('click',function(ev){var e=ev.target.closest('[data-a]
  if(a==='tab'){TAB=v;history.replaceState(null,'','#'+v);render();return}
  if(a==='copy'){copy(v);return}
  if(a==='mkinv'){var ln=[],sk=0;c.it.forEach(function(i){if(i.b==null||!M[i.b]){sk++;return}var o=ln.filter(function(z){return z.i===i.b&&z.k===(i.k==null?undefined:i.k)})[0];if(o)o.q+=i.q;else{var z={i:i.b,q:i.q};if(i.k!=null)z.k=i.k;ln.push(z)}});IV.lines=ln;IV.nm=c.n.trim();IV.hp=c.w;TAB='v';SHELL='';history.replaceState(null,'','#v');render();toast(ln.length?'Invoice dibuat dari pesanan'+(sk?' ('+sk+' judul custom tidak ikut)':''):'Tidak ada judul katalog di pesanan ini');return}
+ if(a==='cdq'){SV.cd=cdOff(+v);drawS();return}
  if(a==='sopen'){SV.open=SV.open===+v?null:+v;drawS();return}
  if(a==='sf'){SV.f=(v&&SV.f!==v)?v:'';drawS();return}
  if(a==='sall'){vis().forEach(function(b){SV.sel[b.i]=1});drawS();return}
@@ -273,6 +285,7 @@ document.addEventListener('input',function(ev){var e=ev.target,a=e.dataset.a,c=c
  if(a==='ptier'&&c){c.it[+e.dataset.k].k=+e.value;save();drawP()}
  else if(a==='ssel'){if(e.checked)SV.sel[+e.dataset.v]=1;else delete SV.sel[+e.dataset.v];sUpd()}
  else if(a==='sos'||a==='sod'||a==='son'){setO(+e.dataset.v,a==='sos'?'s':a==='sod'?'d':'n',e.value);drawS()}
+ else if(a==='cdd'){SV.cd=e.value;drawS()}
  else if(e.id==='ssq'){SV.q=e.value;drawS()}
  else if(e.id==='fq'){V.q=e.value;drawP()}else if(e.id==='sq')sug();
  else if(c&&(e.id==='cn'||e.id==='cw')){if(e.id==='cn')c.n=e.value;else c.w=e.value;save();$('tx').value=ctx(c);var l=document.querySelector('a.btn');if(l)l.href='https://wa.me/'+wa(c.w)+'?text='+encodeURIComponent(ctx(c))}
@@ -291,5 +304,5 @@ document.addEventListener('input',function(ev){var e=ev.target,a=e.dataset.a,c=c
 clock();TAB={p:'p',s:'s',i:'i',v:'v'}[(location.hash||'').slice(1)]||'p';render();sync();
 setInterval(function(){var d=TODAY;clock();if(d!==TODAY&&B.length){derive(B);render(1)}},60000);
 setInterval(sync,300000);document.addEventListener('visibilitychange',function(){if(!document.hidden)sync()});
-window.HQ={stNow:stNow,ptag:ptag,sTxt:sTxt,notif:notif,drawS:drawS,vis:vis,est:est,rng:rng,erRaw:erRaw,txt:txt,txt2:txt2,S:function(){return S},put:put,cu:cu,M:function(){return M},clock:clock};
+window.HQ={cdTxt:cdTxt,stNow:stNow,ptag:ptag,sTxt:sTxt,notif:notif,drawS:drawS,vis:vis,est:est,rng:rng,erRaw:erRaw,txt:txt,txt2:txt2,S:function(){return S},put:put,cu:cu,M:function(){return M},clock:clock};
 </script></body></html>
