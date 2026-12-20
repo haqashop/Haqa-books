@@ -1104,7 +1104,8 @@ var B=[
 {"i":593,"mg":"b21","b2g":1,"t":"Promo Beli 2 Gratis 1: Tuntas Toilet Training","p":"FillaPress","f":"Lainnya","pr":85000,"sp":0,"st":"ready","a":"","d":"Panduan orang tua mendampingi anak belajar menggunakan toilet tanpa terburu-buru.","n":"Harga Rp85.000. Berlaku sampai 31 Desember 2026, selama persediaan masih ada.","w":"","c":"Kisah & Cerita","lw":0,"promo":1,"pu":"2026-12-31","pid":575,"vl":"Tuntas Toilet Training","tr":"Harga Promo","mt":[[1,0]],"x2":1,"lo":0,"hi":99,"themes":["Kisah & Cerita"],"sub":"Promo Beli 2 Gratis 1","ld":"## Tentang buku\nSi kecil masih pakai popok dan Ayah Bunda bingung kapan harus mulai toilet training? Buku ini membantu orang tua mendampingi anak belajar mandiri menggunakan toilet.\nCocok dibaca saat ada waktu lebih banyak untuk mendampingi si kecil tanpa terburu-buru.\n## Spesifikasi\n- Penulis: Ani Christina dan Onish Akhsani","au":"Ani Christina dan Onish Akhsani","img":"images/b593-v.webp"},
 {"i":594,"mg":"b21","b2g":1,"t":"Promo Beli 2 Gratis 1: Masa Baligh Yang Dinanti (66 Tanya Jawab Kesehatan Remaja Putri)","p":"As-Salam Publishing","f":"Lainnya","pr":35000,"sp":0,"st":"ready","a":"","d":"66 tanya jawab kesehatan remaja putri untuk menyambut masa baligh dengan lebih percaya diri.","n":"Harga Rp35.000. Berlaku sampai 31 Desember 2026, selama persediaan masih ada.","w":"","c":"Kisah & Cerita","lw":0,"promo":1,"pu":"2026-12-31","pid":575,"vl":"Masa Baligh Yang Dinanti (66 Tanya Jawab Kesehatan Remaja Putri)","tr":"Harga Promo","mt":[[1,0]],"x2":1,"lo":0,"hi":99,"themes":["Kisah & Cerita"],"sub":"Promo Beli 2 Gratis 1","ld":"## Tentang buku\nMemasuki masa baligh, ada banyak perubahan yang dialami anak perempuan. Tak sedikit pertanyaan yang membuatnya malu bertanya kepada orang tua, dan jangan sampai ia mencari jawaban dari sumber yang kurang tepat.\nBuku ini menjadi teman bagi remaja putri untuk mengenal perubahan dirinya, memahami kesehatan tubuhnya, dan mempersiapkan diri menghadapi masa baligh. Sekaligus menjadi jembatan bagi Bunda untuk membuka percakapan tentang pubertas bersama putrinya.\nMasa baligh bukan masa yang harus ditakuti, melainkan fase kehidupan yang perlu dipersiapkan dengan baik.\n## Spesifikasi\n- 66 Tanya Jawab Kesehatan Remaja Putri\n- Penulis: dr. Avie Andriyani, alumni Fakultas Kedokteran UGM","au":"dr. Avie Andriyani","img":"images/b594-v.webp"},
 {"i":595,"mg":"b21","b2g":1,"t":"Promo Beli 2 Gratis 1: Kisah Ashabul Kahfi dan Ashabul Ukhdud","p":"Attuqa","f":"Lainnya","pr":45000,"sp":0,"st":"ready","a":"","d":"Kisah Ashabul Kahfi dan Ashabul Ukhdud tentang keberanian, keteguhan iman, dan mempertahankan keyakinan kepada Allah.","n":"Harga Rp45.000. Berlaku sampai 31 Desember 2026, selama persediaan masih ada.","w":"","c":"Kisah & Cerita","lw":0,"promo":1,"pu":"2026-12-31","pid":575,"vl":"Kisah Ashabul Kahfi dan Ashabul Ukhdud","tr":"Harga Promo","mt":[[1,0]],"x2":1,"lo":0,"hi":99,"themes":["Kisah & Cerita"],"sub":"Promo Beli 2 Gratis 1","ld":"## Tentang buku\nKenalkan kepada anak kisah Ashabul Kahfi dan Ashabul Ukhdud, tentang keberanian, keteguhan iman, dan mempertahankan keyakinan kepada Allah meski menghadapi ujian yang berat.\nBukan sekadar bacaan pengisi waktu luang, tetapi juga bekal keimanan untuk si kecil.\n## Spesifikasi\n- Penulis: Ummu Abdil Aziz Asma","au":"Ummu Abdil Aziz Asma","img":"images/b595-v.webp"}];
-</script><script src="promo.js"></script><script>/* HAQA Books – logika katalog.
+</script><script src="promo.js"></script><script>document.write('<script src="status-po.js?'+Math.floor(Date.now()/6e4)+'"><\/script>')</script>
+<script>/* HAQA Books – logika katalog.
    Data produk : products.js (variabel B)   ·   Tampilan : styles.css   ·   Foto : images/ */
 var WA='6285846189815';
 var PO_DISC=0.05;            /* potongan harga per pcs untuk PO jika qty > 1 (tidak ditampilkan sebagai persen) */
@@ -1152,8 +1153,8 @@ B.forEach(function(b){if(b.promo&&b.pu&&Date.now()>Date.parse(b.pu+'T23:59:59+07
 
 /* ---------- status & badge ---------- */
 var STX={ready:'Ready Stock',po:'Ready Stock Penerbit \u00B7 PO dicatat (produk ready dalam 3\u20135 hari) atau setelah PO tutup',habis:'Habis',closed:'PO Closed',kirim:'Dalam tahap pengiriman',poon:'Pre Order Berlangsung'};
-function stText(b){if(b.np)return 'Sedang Promo'+(b.st==='ready'&&b.lw&&!unl(b)?' \u00B7 Stok terbatas':'');return (b.st==='poon'&&b.ps==='Belum Dibuka'?'Pre Order':STX[b.st])+(b.promo?' \u00B7 Sedang Promo':'')+(b.st==='poon'&&b.ps?' \u00B7 '+b.ps+(b.ps==='PO Closed'?' \u2013 tanya admin untuk pemesanan':''):'')+(b.st==='ready'&&b.lw&&!unl(b)?' \u00B7 Stok menipis':'')}
-function badge(b){
+function stText(b){var g=(b.stg&&b.st!=='ready'&&b.st!=='habis')?' \u00B7 '+b.stg:'';return stText0(b)+g}function stText0(b){if(b.np)return 'Sedang Promo'+(b.st==='ready'&&b.lw&&!unl(b)?' \u00B7 Stok terbatas':'');return (b.st==='poon'&&b.ps==='Belum Dibuka'?'Pre Order':STX[b.st])+(b.promo?' \u00B7 Sedang Promo':'')+(b.st==='poon'&&b.ps?' \u00B7 '+b.ps+(b.ps==='PO Closed'?' \u2013 tanya admin untuk pemesanan':''):'')+(b.st==='ready'&&b.lw&&!unl(b)?' \u00B7 Stok menipis':'')}
+function badge(b){if(b.stg&&b.st!=='ready'&&b.st!=='habis')return['po',b.stg];
  if(b.st==='po')return['po','Ready Stock Penerbit'];
  if(b.st==='ready'&&b.lw&&!unl(b))return['low',b.promo?'Stok terakhir':'Stok menipis'];
  if(b.st==='poon')return b.ps==='PO Closed'?['out','PO Closed']:[b.ps==='Segera Tutup'?'low':'po','PO \u00B7 '+b.ps];
@@ -1182,6 +1183,20 @@ function cardHTML0(b,n){var a=badge(b),av=b.np?[['po','Promo']]:b.st==='ready'?[
 
 var TODAY=new Date(Date.now()+7*36e5).toISOString().slice(0,10),TNOW=new Date(Date.now()+7*36e5).toISOString().slice(0,16);
 function dayDiff(a,b){return Math.round((Date.parse(a)-Date.parse(b))/864e5)}
+var HQL={cetak:'Sedang proses cetak',ship:'Dalam pengiriman dari penerbit'},HQM=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+function hqsD(d){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||'');return m?(+m[3])+' '+HQM[+m[2]-1]+' '+m[1]:(d||'')}
+function hqs1(b,o,yd){var s=o.s,dv=o.d&&(s==='ext'||o.be===undefined||o.be===(b.er||''))?o.d:'';
+ if(s==='ready'){b.st='ready';if(o.k>0)b.sk=o.k;b.ps='';delete b.stg}
+ else if(s==='habis'){b.st='habis';delete b.stg}
+ else if(s==='ext'){if(!dv)return;b.st='poon';b.ps='Bisa Dipesan';b.pe=dv;delete b.stg}
+ else if(s==='po_open'){b.st='poon';b.ps='Bisa Dipesan';delete b.stg;if(dv)b.er=hqsD(dv)}
+ else if(s==='closed'){b.st='poon';b.pe=yd;b.ps='PO Closed';delete b.stg}
+ else if(s==='ship'){b.st='kirim';b.stg=HQL.ship;if(dv)b.er=hqsD(dv)}
+ else if(s==='pub'){b.st='po';delete b.stg;if(dv)b.er=hqsD(dv)}
+ else if(s==='cetak'){if(b.st==='po'||b.st==='kirim'){b.st='poon';b.pe=yd;b.ps='PO Closed'}b.stg=HQL.cetak;if(dv)b.er=hqsD(dv)}
+ else if(dv)b.er=hqsD(dv)}
+function hqsApply(){var O=window.HQS&&HQS.o;if(!O)return;var yd=new Date(Date.now()+7*36e5-864e5).toISOString().slice(0,10);
+ Object.keys(O).forEach(function(k){var o=O[k],b=B[+k];if(!b||o.bs!==b.st)return;var vs=(b.vr||[]).filter(function(v){return B[v]&&B[v].st===o.bs});hqs1(b,o,yd);vs.forEach(function(v){hqs1(B[v],o,yd)})})}
 function applyDates(){B.forEach(function(b){if(b.ob&&b.st==='poon'&&!b.pid){if(TODAY<b.ob)b.ps='Belum Dibuka';else if(b.ps==='Belum Dibuka')b.ps='Bisa Dipesan'}});
  B.forEach(function(b){if(b.pt&&b.pt.length){var t=null;b.pt.forEach(function(x){if(x[0]<=TNOW)t=x});if(t){b.pr=t[1];b.tr=t[2];if(b.sp&&b.sp<=b.pr)b.sp=0}}});
  B.forEach(function(b){if(b.st!=='poon'||b.pid||!b.pe)return;var d=dayDiff(b.pe,TODAY);
@@ -1193,7 +1208,7 @@ function applyBundles(){B.forEach(function(b){if(!b.bm)return;var c=b.bm.map(fun
  var t=0,k=99;c.forEach(function(x){t+=x.pr;k=Math.min(k,typeof x.sk==='number'?x.sk:1)});
  b.sp=t;b.pr=Math.round(t*(1-b.bd/100)/100)*100;b.sk=k;var mm=0;c.forEach(function(x){mm+=mprice(x,1)||x.pr});b.mm=mm<b.pr?mm:b.pr;b.mt=[[1,mm<b.pr?(b.pr-mm)/b.pr*100:0]]});
  B.forEach(function(p){if(!p.bb)return;var m=0;p.vr.forEach(function(v){var x=B[v];if(x.st==='ready'&&(!m||x.pr<m))m=x.pr});if(m){p.pr=m;p.sp=0;var pm=m;p.vr.forEach(function(v){var x=B[v];if(x.st==='ready'&&x.mm&&x.mm<pm)pm=x.mm});p.mt=[[1,pm<m?(m-pm)/m*100:0]]}else p.st='habis'})}
-applyDates();applyBundles();
+hqsApply();applyDates();applyBundles();
 var g=$('g'),ORDER=rank();
 g.innerHTML=ORDER.map(cardHTML).join('');
 var cs=[].slice.call(g.querySelectorAll('.c'));

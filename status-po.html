@@ -74,31 +74,32 @@ function est(raw){var e=String(raw||'').trim();if(!e)return{t:'Estimasi ready: m
  return{t:(/^(pengiriman|ready|mulai kirim|distribusi|insyaallah|in syaa)/i.test(c)?'Estimasi: ':'Estimasi ready: ')+c,f:r&&r.s<=TODAY?'on':'ok',d:r?dd(r.s,TODAY):null}}
 
 /* ===== STATUS PO: otomatis dari index, bisa diatur manual ===== */
-var SL={ready:'Ready stock di HAQA Books',ship:'Proses pengiriman dari penerbit',pub:'Ready di penerbit',cetak:'Sedang proses cetak',est:'Estimasi ready',ext:'PO diperpanjang',po_open:'PO dibuka',closed:'PO closed'},SO=['ready','ship','pub','cetak','est','ext','po_open','closed'],SI={ready:'✅',ship:'🚚',pub:'📦',cetak:'🖨️',est:'⏳',ext:'🔁',po_open:'🟢',closed:'🔒'},MS=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+var SL={ready:'Ready stock di HAQA Books',ship:'Proses pengiriman dari penerbit',pub:'Ready di penerbit',cetak:'Sedang proses cetak',est:'Estimasi ready',ext:'PO diperpanjang',po_open:'PO dibuka',closed:'PO closed',habis:'Habis'},SO=['ready','ship','pub','cetak','est','ext','po_open','closed','habis'],SI={ready:'✅',ship:'🚚',pub:'📦',cetak:'🖨️',est:'⏳',ext:'🔁',po_open:'🟢',closed:'🔒',habis:'❌'},MS=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 var SV={o:{},sel:{},q:'',f:'',open:null},SEEN=null;
 (function(){try{var r=JSON.parse(localStorage.getItem('hq_statuspo')||'null');if(r&&r.o)SV.o=r.o}catch(e){}try{SEEN=JSON.parse(localStorage.getItem('hq_po_seen')||'null')}catch(e){}})();
 function svSave(){try{localStorage.setItem('hq_statuspo',JSON.stringify({o:SV.o}))}catch(e){}}
 function fmtD(d){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||'');return m?(+m[3])+' '+MS[+m[2]-1]+' '+m[1]:String(d||'')}
-function autoS(b){var t=nrm(erRaw(b)),P=PP(b);if(b.st==='ready')return'ready';
+function autoS(b){var t=nrm(erRaw(b)),P=PP(b);if(b.st==='ready')return'ready';if(b.st==='habis')return'habis';if(b.st==='kirim')return'ship';if(b.st==='closed')return'closed';
  if(/(kirim|perjalanan)[^.]*penerbit|penerbit[^.]*(dikirim|perjalanan)/.test(t))return'ship';
  if(/ready di penerbit|stok di penerbit|di penerbit/.test(t))return'pub';
  if(/cetak/.test(t))return'cetak';
+ if(b.st==='po')return'pub';
  if(b.st==='poon'){var pe=b.pe||P.pe;return pe&&TODAY>pe?'closed':'po_open'}
  return'est'}
 function stNow(b){var o=SV.o[b.i],P=PP(b),au=autoS(b),ov=(o&&o.bs===b.st&&o.s)?o.s:'',s=ov||au,e=erRaw(b),od=(o&&o.d&&o.bs===b.st&&(s==='ext'||o.be===e))?o.d:'',x=est(e),pe=b.pe||P.pe,ob=b.ob||P.ob,fr='',late=false,dl='',t,n=(o&&o.n&&o.bs===b.st)?o.n:'';
- if(s!=='ext'&&s!=='ready'){if(od)fr=fmtD(od);else if(x.f==='late')late=true;else if(x.f!=='none')fr=x.t.replace(/^Estimasi( ready)?:\s*/i,'')}
+ if(s!=='ext'&&s!=='ready'&&s!=='habis'){if(od)fr=fmtD(od);else if(x.f==='late')late=true;else if(x.f!=='none')fr=x.t.replace(/^Estimasi( ready)?:\s*/i,'')}
  if(s==='ext')dl='sampai '+(od?fmtD(od):pe?fmtD(pe):'tanggal menyusul');
  else if(s==='po_open')dl=(ob&&TODAY<ob?'mulai '+fmtD(ob):pe?'sampai '+fmtD(pe):'')+(fr?((ob&&TODAY<ob)||pe?'. ':'')+'Estimasi ready: '+fr:'');
  else if(s==='est')dl='Estimasi ready: '+(fr||(late?'menyusul (jadwal terbaru segera kami infokan)':'menyusul'));
- else if(s!=='ready')dl=fr?'Estimasi ready: '+fr:'';
+ else if(s!=='ready'&&s!=='habis')dl=fr?'Estimasi ready: '+fr:'';
  t=s==='est'?dl:SL[s]+(dl?((s==='ext'||/^(sampai|mulai)/.test(dl))?' ':'. ')+dl:'');
  if(n)t+=' ('+n+')';
  return{s:s,t:t,d:dl,n:n,auto:!ov,late:late,f:od?'ok':x.f,dd:x.d,fr:fr,cd:(s==='ext'?(od||pe||''):(s==='po_open'&&!(ob&&TODAY<ob)?(pe||''):'')),key:s+'|'+fr+'|'+(s==='ext'?(od||pe||''):'')}}
 function ptag(b,k){var L='';if(b.pt&&b.pt.length>1){var j=(k==null||!b.pt[k])?curT(b):k;L=b.pt[j][2]}else L=b.tr||PP(b).tr||'';var t=tg(L);if(t==='EB')t='Early Bird';if(!t&&(b.st==='po'||b.st==='poon'))t='PO';return t}
-function trk(){var tr={},L=[];B.forEach(function(b){if(!b.hid&&(b.st==='po'||b.st==='poon')&&!(b.vr&&b.np))tr[b.i]=1});if(SEEN)for(var k in SEEN)if(M[k]&&!M[k].hid&&M[k].st!=='habis')tr[k]=1;
+function trk(){var tr={},L=[];B.forEach(function(b){if(!b.hid&&(b.st==='po'||b.st==='poon')&&!(b.vr&&b.np))tr[b.i]=1});if(SEEN)for(var k in SEEN)if(M[k]&&!M[k].hid)tr[k]=1;
  Object.keys(tr).forEach(function(k){L.push(M[k])});return L}
 function pol(){var L=trk(),q=nrm(SV.q).trim();if(q){var tr={};L.forEach(function(b){tr[b.i]=1});L=L.filter(function(b){return nrm(b.t).indexOf(q)>=0});
- B.forEach(function(b){if(!tr[b.i]&&!b.hid&&b.st!=='habis'&&!(b.vr&&b.np)&&nrm(b.t).indexOf(q)>=0&&L.length<60)L.push(b)})}return L}
+ B.forEach(function(b){if(!tr[b.i]&&!b.hid&&!(b.vr&&b.np)&&nrm(b.t).indexOf(q)>=0&&L.length<60)L.push(b)})}return L}
 function vis(){return pol().filter(function(b){var s=stNow(b);return !SV.f||(SV.f==='late'?s.late:s.s===SV.f)}).sort(function(a,b){var x=SO.indexOf(stNow(a).s)-SO.indexOf(stNow(b).s);return x||(a.t<b.t?-1:1)})}
 function snap(){SEEN={};trk().forEach(function(b){SEEN[b.i]=stNow(b).key});try{localStorage.setItem('hq_po_seen',JSON.stringify(SEEN))}catch(e){}}
 function notif(){var ch=[],soon=[],late=[];trk().forEach(function(b){var s=stNow(b),pe=b.pe||PP(b).pe,d;
@@ -113,7 +114,7 @@ function sTxt(ids){var G={},L=['📢 *UPDATE STATUS PO HAQA BOOKS*','🗓 '+fmtD
 function ovx(id){var b=M[id],o=SV.o[id];if(!o||o.bs!==b.st)o=SV.o[id]={bs:b.st,be:erRaw(b)};return o}
 function setO(id,k,v){var o=ovx(id);if(k==='d')o.be=erRaw(M[id]);if(v)o[k]=v;else delete o[k];if(!o.s&&!o.d&&!o.n)delete SV.o[id];svSave()}
 function sRow(b){var s=stNow(b),g=ptag(b),op=SV.open===b.i,h='<div class="it" style="display:block"><div class="row"><input type="checkbox" data-a="ssel" data-v="'+b.i+'"'+(SV.sel[b.i]?' checked':'')+' aria-label="Pilih judul"><div class="sp"><div>'+(g?'<span class="chip">'+g+'</span> ':'')+esc(b.t)+'</div><span class="chip'+(s.s==='ready'?' ok':s.s==='closed'?' bad':'')+'">'+SI[s.s]+' '+SL[s.s]+'</span> <span class="mut">'+(s.auto?'otomatis':'manual')+'</span>'+(s.d?'<div class="mut">'+esc(s.d)+'</div>':'')+(s.late?'<div class="warn" style="font-size:.8rem">⚠ estimasi di index sudah lewat</div>':'')+'</div><button class="g" data-a="sopen" data-v="'+b.i+'">'+(op?'Tutup':'Atur')+'</button></div>';
- if(op){var o=(SV.o[b.i]&&SV.o[b.i].bs===b.st)?SV.o[b.i]:{};h+='<div style="margin-top:8px"><label class="f">Status</label><select id="eds" data-a="sos" data-v="'+b.i+'"><option value="">Otomatis dari index ('+SL[autoS(b)]+')</option>'+SO.map(function(k){return'<option value="'+k+'"'+(o.s===k?' selected':'')+'>'+SL[k]+'</option>'}).join('')+'</select><label class="f">Tanggal ('+(s.s==='ext'?'PO diperpanjang sampai':'estimasi ready')+')</label><input id="edd" type="date" data-a="sod" data-v="'+b.i+'" value="'+esc(o.d||'')+'"><div class="mut">Dari index: '+esc(erRaw(b)||'belum ada estimasi')+((b.pe||PP(b).pe)?' · PO tutup '+fmtD(b.pe||PP(b).pe):'')+'</div><label class="f">Catatan (opsional)</label><input id="edn" data-a="son" data-v="'+b.i+'" value="'+esc(o.n||'')+'" placeholder="Contoh: menunggu kiriman penerbit"><div class="row" style="margin-top:8px"><button class="g sp" data-a="sclr" data-v="'+b.i+'">Kembali otomatis (ikut index)</button></div></div>'}
+ if(op){var o=(SV.o[b.i]&&SV.o[b.i].bs===b.st)?SV.o[b.i]:{};h+='<div style="margin-top:8px"><label class="f">Status</label><select id="eds" data-a="sos" data-v="'+b.i+'"><option value="">Otomatis dari index ('+SL[autoS(b)]+')</option>'+SO.map(function(k){return'<option value="'+k+'"'+(o.s===k?' selected':'')+'>'+SL[k]+'</option>'}).join('')+'</select>'+((o.s==='ready'||(!o.s&&s.s==='ready'))?'<label class="f">Stok tersedia (opsional)</label><input id="edk" type="number" min="0" inputmode="numeric" data-a="sok" data-v="'+b.i+'" value="'+esc(o.k||'')+'"><div class="mut">Isi agar pembeli bisa memesan lebih dari 1 pcs.</div>':'')+'<label class="f">Tanggal ('+(s.s==='ext'?'PO diperpanjang sampai':'estimasi ready')+')</label><input id="edd" type="date" data-a="sod" data-v="'+b.i+'" value="'+esc(o.d||'')+'"><div class="mut">Dari index: '+esc(erRaw(b)||'belum ada estimasi')+((b.pe||PP(b).pe)?' · PO tutup '+fmtD(b.pe||PP(b).pe):'')+'</div><label class="f">Catatan (opsional)</label><input id="edn" data-a="son" data-v="'+b.i+'" value="'+esc(o.n||'')+'" placeholder="Contoh: menunggu kiriman penerbit"><div class="row" style="margin-top:8px"><button class="g sp" data-a="sclr" data-v="'+b.i+'">Kembali otomatis (ikut index)</button></div></div>'}
  return h+'</div>'}
 function drawS(){var f=document.activeElement,id=f&&f.id,sp=f&&f.selectionStart,N=notif(),P=pol(),cnt={},V2=vis(),h='',nh='';
  P.forEach(function(b){var s=stNow(b);cnt[s.s]=(cnt[s.s]||0)+1});
@@ -122,6 +123,7 @@ function drawS(){var f=document.activeElement,id=f&&f.id,sp=f&&f.selectionStart,
  if(N.late.length)nh+='<div style="margin-top:8px"><b>'+N.late.length+' estimasi ready sudah lewat</b> <button class="g" style="padding:2px 10px" data-a="sf" data-v="late">Lihat</button><div class="mut">Perbarui status atau tanggal estimasinya.</div></div>';
  if(!nh)nh='<div class="mut" style="margin-top:6px">Tidak ada notifikasi baru.</div>';
  h+='<div class="card"><b>🔔 Notifikasi PO</b>'+nh+'</div>';
+ h+=pubCard();
  if(!SV.cd)SV.cd=TODAY;var ct=cdTxt(SV.cd),cn=cdItems(SV.cd).length;
  h+='<div class="card"><b>📣 Bagikan PO closing</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">'+[[0,'Hari ini'],[1,'1 hari lagi'],[2,'2 hari lagi'],[3,'3 hari lagi'],[7,'7 hari lagi']].map(function(x){return'<button class="'+(SV.cd===cdOff(x[0])?'p':'g')+'" style="padding:4px 10px;font-size:.8rem" data-a="cdq" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><label class="f">Atau pilih tanggal closing</label><input id="cdd" type="date" data-a="cdd" value="'+esc(SV.cd)+'"><div class="mut" style="margin-top:6px">'+cn+' judul closing pada '+fmtD(SV.cd)+'</div><textarea id="cdt" readonly style="margin-top:8px;min-height:170px">'+esc(ct)+'</textarea><div class="row" style="margin-top:8px"><button class="p sp" data-a="copy" data-v="cdt">Salin teks</button><a class="btn sp" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(ct)+'">WhatsApp</a></div></div>';
  var ids=Object.keys(SV.sel).filter(function(k){return SV.sel[k]&&M[k]}),tx=sTxt(ids);
@@ -138,6 +140,22 @@ function cdTxt(d){var L=cdItems(d),n=dd(d,TODAY),m=/^(\d{4})-(\d\d)-(\d\d)$/.exe
   T.push((i+1)+'. '+(g?'['+g+'] ':'')+b.t);T.push('    '+lk(b));T.push('    _'+(/^harga/i.test(lb)?lb:'Harga '+lb)+' '+rp(pc)+nx+(s.fr?' · Estimasi ready: '+s.fr:'')+'_')});
  T.push('',n<0?'PO sudah ditutup. Info PO berikutnya menyusul ya 🙏':'Yuk amankan pesananmu sebelum PO ditutup! Silakan japri untuk order 🙏','','Jazaakumullahu khairan','Barakallahu fiikum');return T.join('\n')}
 function cdOff(o){return new Date(Date.parse(TODAY)+o*864e5).toISOString().slice(0,10)}
+
+/* ===== terbitkan ke katalog (status-po.js dibaca index.html & checkout.html) ===== */
+function ghCfg(){try{return JSON.parse(localStorage.getItem('hq_gh')||'{}')}catch(e){return{}}}
+function ghSave(c){try{localStorage.setItem('hq_gh',JSON.stringify(c))}catch(e){}}
+function pubObj(){var o={};Object.keys(SV.o).forEach(function(k){var x=SV.o[k],b=M[k];if(!b||x.bs!==b.st||!(x.s||x.d))return;var y={bs:x.bs};if(x.s)y.s=x.s;if(x.d)y.d=x.d;if(x.be!==undefined)y.be=x.be;if(+x.k>0)y.k=+x.k;o[k]=y});return o}
+function pubJs(){return'/* dibuat oleh status-po.html. Jangan diedit manual. */\nwindow.HQS={t:"'+new Date(Date.now()+7*36e5).toISOString().slice(0,16)+'",o:'+JSON.stringify(pubObj())+'};\n'}
+function pubH(){return hs(JSON.stringify(pubObj()))}
+function pubSt(){try{return JSON.parse(localStorage.getItem('hq_pub')||'null')}catch(e){return null}}
+function pubSoon(){if(!ghCfg().auto)return;clearTimeout(pubSoon.t);pubSoon.t=setTimeout(function(){ghPublish(1)},3000)}
+function ghPublish(auto){var c=ghCfg();if(!c.repo||!c.token){toast('Isi pengaturan GitHub dulu (repo dan token)');if(TAB==='s')drawS();return}
+ var u='https://api.github.com/repos/'+c.repo.trim()+'/contents/status-po.js',H={'Authorization':'Bearer '+c.token.trim(),'Accept':'application/vnd.github+json'},br=(c.branch||'main').trim(),body=pubJs(),h=pubH();toast('Menerbitkan…');
+ fetch(u+'?ref='+encodeURIComponent(br),{headers:H}).then(function(r){return r.status===404?{}:r.ok?r.json():Promise.reject(r.status)}).then(function(j){
+  return fetch(u,{method:'PUT',headers:H,body:JSON.stringify({message:'Update status PO',content:btoa(unescape(encodeURIComponent(body))),branch:br,sha:j.sha})})}).then(function(r){if(!r.ok)throw r.status;
+  try{localStorage.setItem('hq_pub',JSON.stringify({h:h,at:new Date(Date.now()+7*36e5).toISOString().slice(11,16)+' WIB'}))}catch(e){}toast('Diterbitkan. Katalog ikut berubah dalam ±1–2 menit');if(TAB==='s')drawS()}).catch(function(e){toast(e===401?'Token ditolak (401). Periksa token GitHub':e===404?'Repo tidak ditemukan (404). Periksa nama repo dan izin token':e===403||e===422?'Ditolak GitHub ('+e+'). Periksa izin Contents: Read and write':'Gagal menerbitkan. Coba lagi')})}
+function pubCard(){var c=ghCfg(),n=Object.keys(pubObj()).length,P=pubSt(),dirty=!P||P.h!==pubH();
+ return'<div class="card"><b>🌐 Terbitkan ke katalog</b><div class="mut" style="margin:6px 0">'+n+' pengaturan manual aktif · '+(dirty?'<span class="warn">belum diterbitkan</span>':'sudah diterbitkan '+esc(P.at||''))+'</div><div class="row"><button class="p sp" data-a="pub">Terbitkan sekarang</button><button class="g sp" data-a="pubdl">Unduh status-po.js</button></div><label class="k" style="margin-top:8px"><input type="checkbox" data-a="pubauto"'+(c.auto?' checked':'')+'> Terbitkan otomatis setiap ada perubahan</label><details style="margin-top:8px"><summary class="mut">Pengaturan GitHub</summary><label class="f">Repo (pemilik/nama-repo)</label><input id="ghr" data-a="gh" data-f="repo" value="'+esc(c.repo||'')+'" placeholder="contoh: haqabooks/web" autocomplete="off"><label class="f">Branch</label><input id="ghb" data-a="gh" data-f="branch" value="'+esc(c.branch||'main')+'"><label class="f">Token (fine-grained, izin Contents: Read and write)</label><input id="ght" type="password" data-a="gh" data-f="token" value="'+esc(c.token||'')+'" autocomplete="off"><div class="mut" style="margin-top:6px">Token hanya disimpan di browser ini. Jangan dibagikan.</div></details><div class="mut" style="margin-top:6px">Yang ikut berubah di katalog: status ready, habis, PO diperpanjang atau closed, tahap cetak atau pengiriman, serta tanggal estimasi.</div></div>'}
 function sUpd(){var ids=Object.keys(SV.sel).filter(function(k){return SV.sel[k]&&M[k]}),t=sTxt(ids);$('stx').value=t;$('scn').textContent=ids.length;$('swa').href='https://wa.me/?text='+encodeURIComponent(t)}
 
 /* ===== TAB 1: pesanan PO ===== */
@@ -262,7 +280,9 @@ document.addEventListener('click',function(ev){var e=ev.target.closest('[data-a]
  if(a==='snone'){SV.sel={};drawS();return}
  if(a==='schg'){SV.sel={};notif().ch.forEach(function(x){SV.sel[x.b.i]=1});drawS();toast('Judul yang berubah sudah dipilih');return}
  if(a==='sread'){snap();drawS();toast('Notifikasi ditandai sudah dibaca');return}
- if(a==='sclr'){delete SV.o[+v];svSave();drawS();return}
+ if(a==='sclr'){delete SV.o[+v];svSave();drawS();pubSoon();return}
+ if(a==='pub'){ghPublish();return}
+ if(a==='pubdl'){var al=document.createElement('a');al.href=URL.createObjectURL(new Blob([pubJs()],{type:'text/javascript'}));al.download='status-po.js';al.click();toast('status-po.js diunduh. Upload ke GitHub, satu folder dengan index.html');return}
  if(a==='irm'){IL.splice(n,1);iupd();isave();return}
  if(a==='iup'){if(n>0){var t=IL[n];IL[n]=IL[n-1];IL[n-1]=t}iupd();isave();return}
  if(a==='isg'){var b=M[v];IL.push({i:b.i,t:b.t,name:b.t,m:'free',q:'',u:'pcs'});$('iq').value='';$('isg').hidden=true;iupd();isave();return}
@@ -285,7 +305,9 @@ document.addEventListener('click',function(ev){var e=ev.target.closest('[data-a]
 document.addEventListener('input',function(ev){var e=ev.target,a=e.dataset.a,c=cu(V.id);
  if(a==='ptier'&&c){c.it[+e.dataset.k].k=+e.value;save();drawP()}
  else if(a==='ssel'){if(e.checked)SV.sel[+e.dataset.v]=1;else delete SV.sel[+e.dataset.v];sUpd()}
- else if(a==='sos'||a==='sod'||a==='son'){setO(+e.dataset.v,a==='sos'?'s':a==='sod'?'d':'n',e.value);drawS()}
+ else if(a==='sos'||a==='sod'||a==='son'||a==='sok'){setO(+e.dataset.v,{sos:'s',sod:'d',son:'n',sok:'k'}[a],e.value);drawS();pubSoon()}
+ else if(a==='gh'){var cg=ghCfg();cg[e.dataset.f]=e.value;ghSave(cg)}
+ else if(a==='pubauto'){var cg2=ghCfg();cg2.auto=e.checked;ghSave(cg2);if(e.checked)pubSoon()}
  else if(a==='cdd'){SV.cd=e.value;drawS()}
  else if(e.id==='ssq'){SV.q=e.value;drawS()}
  else if(e.id==='fq'){V.q=e.value;drawP()}else if(e.id==='sq')sug();
