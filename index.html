@@ -1183,17 +1183,17 @@ function cardHTML0(b,n){var a=badge(b),av=b.np?[['po','Promo']]:b.st==='ready'?[
 
 var TODAY=new Date(Date.now()+7*36e5).toISOString().slice(0,10),TNOW=new Date(Date.now()+7*36e5).toISOString().slice(0,16);
 function dayDiff(a,b){return Math.round((Date.parse(a)-Date.parse(b))/864e5)}
-var HQL={cetak:'Sedang proses cetak',ship:'Dalam pengiriman dari penerbit'},HQM=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-function hqsD(d){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||'');return m?(+m[3])+' '+HQM[+m[2]-1]+' '+m[1]:(d||'')}
+var HQSL={cetak:'Sedang proses cetak',ship:'Dalam pengiriman dari penerbit'},HQSM=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+function hqsD(d){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||'');return m?(+m[3])+' '+HQSM[+m[2]-1]+' '+m[1]:(d||'')}
 function hqs1(b,o,yd){var s=o.s,dv=o.d&&(s==='ext'||o.be===undefined||o.be===(b.er||''))?o.d:'';
  if(s==='ready'){b.st='ready';if(o.k>0)b.sk=o.k;b.ps='';delete b.stg}
  else if(s==='habis'){b.st='habis';delete b.stg}
  else if(s==='ext'){if(!dv)return;b.st='poon';b.ps='Bisa Dipesan';b.pe=dv;delete b.stg}
  else if(s==='po_open'){b.st='poon';b.ps='Bisa Dipesan';delete b.stg;if(dv)b.er=hqsD(dv)}
  else if(s==='closed'){b.st='poon';b.pe=yd;b.ps='PO Closed';delete b.stg}
- else if(s==='ship'){b.st='kirim';b.stg=HQL.ship;if(dv)b.er=hqsD(dv)}
+ else if(s==='ship'){b.st='kirim';b.stg=HQSL.ship;if(dv)b.er=hqsD(dv)}
  else if(s==='pub'){b.st='po';delete b.stg;if(dv)b.er=hqsD(dv)}
- else if(s==='cetak'){if(b.st==='po'||b.st==='kirim'){b.st='poon';b.pe=yd;b.ps='PO Closed'}b.stg=HQL.cetak;if(dv)b.er=hqsD(dv)}
+ else if(s==='cetak'){if(b.st==='po'||b.st==='kirim'){b.st='poon';b.pe=yd;b.ps='PO Closed'}b.stg=HQSL.cetak;if(dv)b.er=hqsD(dv)}
  else if(dv)b.er=hqsD(dv)}
 function hqsApply(){var O=window.HQS&&HQS.o;if(!O)return;var yd=new Date(Date.now()+7*36e5-864e5).toISOString().slice(0,10);
  Object.keys(O).forEach(function(k){var o=O[k],b=B[+k];if(!b||o.bs!==b.st)return;var vs=(b.vr||[]).filter(function(v){return B[v]&&B[v].st===o.bs});hqs1(b,o,yd);vs.forEach(function(v){hqs1(B[v],o,yd)})})}
