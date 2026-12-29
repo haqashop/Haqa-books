@@ -1326,7 +1326,7 @@ function shareText(b){var P=(b.pid&&B[b.pid])||b,po=P.st==='poon'||b.st==='poon'
   L.push('')});L.pop()}
  else{
  L.push((po?'Harga PO: ':'Harga: ')+rpS(b.pr));if(b.sp&&b.sp>b.pr)L.push('Harga Normal: ~'+rpS(b.sp)+'~');
- var mt=mtiers(b)||[],m1=mt[0];if(cbOn(b)){L.push('');cbShare(b,pc,L)}else if(m1){L.push('');L.push('*Harga Member HAQA*');var mh=Math.round(b.pr*(1-m1[1]/100));L.push('Beli '+m1[0]+' '+(/^Paket/.test(b.t)?'paket':'buku')+': '+rpS(mh)+(mfx(b)?'/pcs':'')+' (hemat '+rpS(b.pr-mh)+')\u2705')}
+ var mt=mtiers(b)||[],m1=mt[0];if(cbOn(b)){L.push('');cbShare(b,pc,L)}else if(m1){L.push('');L.push('*Harga Member HAQA*');var mh=Math.round(b.pr*(1-m1[1]/100));L.push('Beli '+m1[0]+' '+(/^Paket/.test(b.t)?'paket':'buku')+': '+rpS(mh)+(mfx(b)?'/pcs':'')+' (hemat '+rpS((b.sp&&b.sp>b.pr?b.sp:b.pr)-mh)+')\u2705')}
  var R=rsT(b);if(R&&R.length){L.push('');L.push('\uD83D\uDC49\uD83C\uDFFB*Reseller*');R.forEach(function(x){L.push('Min '+x[0]+': '+(mfx(b)?pc(x[1])+'/pcs':'Diskon '+Math.round(x[1])+'% ('+pc(x[1])+')'))})}
  }
  if(P.rsn){L.push('');L.push(P.rsn)}
